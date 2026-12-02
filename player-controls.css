@@ -1,0 +1,140 @@
+.game-control-icon,
+.genially-embed :is(
+  [data-cy="fullScreenButton"],
+  [data-cy="fullScreenRow"],
+  [data-cy="activateBackgroundAudioButton"],
+  [data-cy="muteBackgroundAudioButton"],
+  [role="menuitem"][aria-label="Full screen"],
+  [role="menuitem"][aria-label="Plein écran"],
+  [role="menuitem"][aria-label="Pantalla completa"]
+) svg {
+  filter: brightness(0) invert(1) drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px #fff);
+}
+
+body:has(.game-multiplayer-link:not([hidden]))
+  .genially-embed:has([data-cy="fullScreenButton"]:is(:hover, :focus-visible))
+  [data-popper-placement^="left"] {
+  translate: 0 -40px;
+}
+
+.genially-embed:has([data-cy="activateBackgroundAudioButton"]:is(:hover, :focus))
+  [data-popper-placement] {
+  visibility: hidden !important;
+}
+
+.genially-view-slide[id="85e5f85d-3b22-4ca6-8b00-0887d6f13293"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 62px 52px at 65.1% 51.1%, #08050272, #0805023d 40%, transparent 77%),
+    radial-gradient(ellipse 11px 17px at 72.7% 52.5%, #fff0bd8f, #ffc46a54 32%, transparent 75%),
+    radial-gradient(ellipse 11px 17px at 77.8% 52.5%, #fff0bdc9, #ffc46a70 32%, transparent 75%),
+    radial-gradient(ellipse 67px 58px at 72.7% 52.5%, #f19a3440, transparent 74%),
+    radial-gradient(ellipse 63px 57px at 77.8% 52.5%, #fbb34459, transparent 74%),
+    radial-gradient(ellipse 80px 63px at 75.2% 51%, #ed9a252e, transparent 76%),
+    radial-gradient(ellipse 78px 26px at 75.3% 58.8%, #ffc45b63, transparent 76%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  animation: entrance-torch-glow 4.6s ease-in-out infinite;
+}
+
+@keyframes entrance-torch-glow {
+  0%, 100% {
+    opacity: .57;
+    background-position: 0 0, 0 0, 0 0, -2px 1px, 1px -1px, -4px 1px, -3px 2px;
+  }
+  39% {
+    opacity: 1;
+    background-position: 0 0, 0 0, 0 0, 2px -2px, -2px 1px, 5px -5px, 4px -2px;
+  }
+  65% {
+    opacity: .76;
+    background-position: 0 0, 0 0, 0 0, -1px 2px, 2px -2px, -2px 3px, 1px 2px;
+  }
+  79% {
+    opacity: .9;
+    background-position: 0 0, 0 0, 0 0, 1px -1px, 1px 1px, 3px -3px, -2px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genially-view-slide[id="85e5f85d-3b22-4ca6-8b00-0887d6f13293"]::after {
+    animation: none;
+    opacity: .78;
+  }
+}
+
+.game-sound-control {
+  position: relative;
+}
+
+.game-volume-control {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  bottom: 100%;
+  padding-bottom: 5px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.game-sound-control:hover .game-volume-control,
+.game-sound-control:focus-within .game-volume-control,
+.game-volume-control[data-adjusting] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.game-sound-control :is(
+  [data-cy="activateBackgroundAudioButton"],
+  [data-cy="muteBackgroundAudioButton"]
+) {
+  transform: none !important;
+  transition: none !important;
+}
+
+.game-sound-control :is(
+  [data-cy="activateBackgroundAudioButton"],
+  [data-cy="muteBackgroundAudioButton"]
+) :is(.line01, .line02) {
+  animation: none !important;
+}
+
+.game-volume-control label {
+  box-sizing: border-box;
+  width: 216px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) 6ch;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid #fff8;
+  border-radius: 8px;
+  background: #181818;
+  color: #fff;
+  font: 600 12px/1.3 system-ui, sans-serif;
+}
+
+.game-volume-control input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: #fff;
+  cursor: pointer;
+}
+
+.game-volume-control output {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+@media (hover: none) {
+  .game-volume-control {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
