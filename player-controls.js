@@ -70,6 +70,40 @@
     }
   }
 
-  new MutationObserver(updateControls).observe(embed, { childList: true, subtree: true });
-  updateControls();
+  function findAudioNotice() {
+    return [...embed.querySelectorAll('button[aria-hidden="false"]')].find(button =>
+      button.textContent.includes('Activa el sonido para una mejor experiencia')
+    );
+  }
+
+  let audioStartupDone = false;
+
+  function startAudio(button) {
+    audioStartupDone = true;
+    button?.click();
+  }
+
+  function updateAudioInterface() {
+    const notice = findAudioNotice();
+    if (notice) notice.style.setProperty('display', 'none', 'important');
+    updateControls();
+    if (!notice || audioStartupDone) return;
+
+    const audioContext = window.Howler?.ctx;
+    const autoplayAllowed = navigator.getAutoplayPolicy?.('audiocontext') === 'allowed';
+    if (autoplayAllowed || audioContext?.state === 'running') startAudio(notice);
+  }
+
+  embed.addEventListener('click', event => {
+    if (!event.isTrusted || audioStartupDone) return;
+    if (event.target.closest('#background-audio-controller')) {
+      audioStartupDone = true;
+      return;
+    }
+    const activateButton = findAudioNotice() ?? embed.querySelector('[data-cy="activateBackgroundAudioButton"]');
+    if (activateButton) startAudio(activateButton);
+  }, { capture: true });
+
+  new MutationObserver(updateAudioInterface).observe(embed, { childList: true, subtree: true });
+  updateAudioInterface();
 })();

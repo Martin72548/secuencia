@@ -118,7 +118,7 @@
     ];
     for (const [id, top, height, text] of slots) sections.set(id, { top, height, text });
 
-    const banner = data.Svgs.find(({ Id }) => Id === '06990587-1991-4a56-8543-0a0983b87d1b');
+    const banner = data.Svgs.find(({ Id }) => Id === '0dbe32eb-7352-4cbd-abc1-ccfe53eae02c');
     const serpentSceneId = data.Svgs.find(({ Id }) => Id === '97ecb24b-7075-4597-a4e2-d89248a99008')?.IdSlide;
     if (banner && serpentSceneId) {
       const hintId = 'be4a5ada-457a-48f2-ae09-97fb7e2cdb99';
@@ -126,17 +126,17 @@
       data.Svgs.push({
         ...banner, ...entrance, Id: 'eb335f3a-19ee-413b-9999-3ea87c80b30b',
         IdSlide: serpentSceneId,
-        IdGroup: null, ZIndex: 8, BigZIndex: 8,
+        IdGroup: null, ZIndex: 8, BigZIndex: 8, Opacity: '0.95',
         Position: { PositionLeft: '275px', PositionTop: '68px' },
-        Size: { Width: '649px', Height: '48px' }
+        Size: { Width: '649px', Height: '68px' }
       });
       data.Texts.push({
         ...instructions, ...entrance, Id: hintId, IdSlide: serpentSceneId,
         ZIndex: 9, BigZIndex: 9
       });
       sections.set(hintId, {
-        left: 291, top: 81, height: 28, width: 617, center: true,
-        text: 'La astucia te será más útil que tu conocimiento de lenguas.'
+        left: 291, top: 79, height: 48, width: 617, center: true,
+        text: 'Tu astucia te será más útil que tu conocimiento de lenguas para entender el mensaje de la serpiente.'
       });
     }
 
@@ -183,20 +183,33 @@
     if (!section) fitYellowPanel(item, paragraphs);
     const paragraph = findNode((section ? instructions : item).Content, 'paragraph');
     const run = findNode(paragraph, 'text');
+    const splitRomanNumeral = text => text.split(/(?<=siglo )(II)\b/);
     item.Content = {
       type: 'doc',
       content: paragraphs.map(text => ({
         ...paragraph,
         type: 'paragraph',
         ...(section?.center && { attrs: { ...paragraph?.attrs, nodeTextAlignment: 'center' } }),
-        content: [{ ...run, type: 'text', text }]
+        content: splitRomanNumeral(text).filter(Boolean).map(part => ({
+          ...run, type: 'text', text: part,
+          ...(part === 'II' && { marks: [...(run?.marks ?? []), { type: 'fontFamily', attrs: { fontFamily: 'Georgia' } }] })
+        }))
       }))
     };
     const container = document.createElement('div');
     for (const text of paragraphs) {
       const line = document.createElement('p');
       if (section?.center) line.style.textAlign = 'center';
-      line.textContent = text;
+      for (const part of splitRomanNumeral(text)) {
+        if (part !== 'II') {
+          line.append(part);
+          continue;
+        }
+        const numeral = document.createElement('span');
+        numeral.style.fontFamily = 'Georgia';
+        numeral.textContent = part;
+        line.append(numeral);
+      }
       container.append(line);
     }
     item.TextMessage = container.innerHTML;

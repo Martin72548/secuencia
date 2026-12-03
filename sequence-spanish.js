@@ -1,15 +1,36 @@
 (() => {
   const data = window.dataGeniallyOffline;
   const translations = window.gameSpanishTranslations;
+  const capsuleHeadingGroups = new Set([
+    'be159a9a-c060-4949-8f83-e73a1d20aa7c',
+    'a21551e4-59ad-451b-a782-a2af440ffbd9',
+  ]);
+  data.Groups = data.Groups.filter(group => !capsuleHeadingGroups.has(group.Id));
+  data.Texts = data.Texts.filter(text => !capsuleHeadingGroups.has(text.IdGroup));
+  const parchmentInstruction = '(Completa con tres informaciones que\nretuviste antes de pasar a la prueba final)';
+  const parchmentLabels = {
+    'd5e38480-8509-4b56-8660-0b2a5f446247': '10b64abd-49e3-4a33-a687-1bc35502e470',
+    'ed98f11c-03c7-431a-96ca-8cab9d6aa14f': '3fb8980c-b587-42c8-837d-49fa875bc918',
+  };
+  for (const [labelId, instructionId] of Object.entries(parchmentLabels)) {
+    const label = data.Texts.find(text => text.Id === labelId);
+    data.Texts.push({
+      ...label,
+      Id: instructionId,
+      Name: 'Consigna del pergamino',
+      TextMessage: parchmentInstruction,
+      FontSize: '12px',
+      Position: { ...label.Position, PositionTop: '283px' },
+      Size: { Width: '240px', Height: '30px' },
+    });
+    translations.texts[instructionId] = parchmentInstruction;
+  }
+
   Object.assign(translations.texts, {
     '8e2124af-3162-4f3a-a038-83c6e8c0d4b9': 'Leer y escribir en la Edad Media',
-    '78c1b5f6-7d79-4e85-8d65-dfdbfc8b8ea1': 'UNA PISTA',
-    'b1a4aa36-a738-46bc-8cf6-a6a645d7c21c': '(Para poder continuar.)',
-    'effa5d86-6f7a-441b-877b-5c9c85a7441f': '¿Has entendido?',
+    'effa5d86-6f7a-441b-877b-5c9c85a7441f': 'La prueba final',
     '6b154f10-47bf-48b2-9718-46f3eb5716c0': 'Leer y escribir en la Edad Media',
-    'cdab880a-7875-4387-ba19-d2482a9fb043': 'UNA PISTA',
-    'e52b1261-0bcb-45db-949b-9ecfd30dfa56': '(Para poder continuar.)',
-    'e11967ff-c9db-4cc1-bc6f-c14225c0e2ef': '¿Has entendido?'
+    'e11967ff-c9db-4cc1-bc6f-c14225c0e2ef': 'La prueba final'
   });
   translations.reviewed['7aa73264-3d7d-473d-b96b-35aab9155443'] =
     '¡Joven aventurero, prepárate! Te espera una misión llena de enigmas y magia medieval. Lee la historia con atención y busca pistas para salir del calabozo.\n' +
