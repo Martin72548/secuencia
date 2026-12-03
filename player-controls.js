@@ -94,14 +94,28 @@
     if (autoplayAllowed || audioContext?.state === 'running') startAudio(notice);
   }
 
+  const fullscreenSelector = '[data-cy="fullScreenButton"], [data-cy="fullScreenRow"]';
+  let fullscreenStartupDone = false;
+
   embed.addEventListener('click', event => {
-    if (!event.isTrusted || audioStartupDone) return;
+    if (!event.isTrusted) return;
     if (event.target.closest('#background-audio-controller')) {
       audioStartupDone = true;
       return;
     }
-    const activateButton = findAudioNotice() ?? embed.querySelector('[data-cy="activateBackgroundAudioButton"]');
-    if (activateButton) startAudio(activateButton);
+
+    if (!audioStartupDone) {
+      const activateButton = findAudioNotice() ?? embed.querySelector('[data-cy="activateBackgroundAudioButton"]');
+      if (activateButton) startAudio(activateButton);
+    }
+
+    if (fullscreenStartupDone) return;
+    fullscreenStartupDone = true;
+    if (event.target.closest(fullscreenSelector) || document.fullscreenElement) return;
+
+    const fullscreenButton = embed.querySelector(fullscreenSelector);
+    if (fullscreenButton) fullscreenButton.click();
+    else embed.requestFullscreen?.().catch(() => {});
   }, { capture: true });
 
   new MutationObserver(updateAudioInterface).observe(embed, { childList: true, subtree: true });
