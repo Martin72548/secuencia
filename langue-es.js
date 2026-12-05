@@ -190,10 +190,7 @@
         ...paragraph,
         type: 'paragraph',
         ...(section?.center && { attrs: { ...paragraph?.attrs, nodeTextAlignment: 'center' } }),
-        content: splitRomanNumeral(text).filter(Boolean).map(part => ({
-          ...run, type: 'text', text: part,
-          ...(part === 'II' && { marks: [...(run?.marks ?? []), { type: 'fontFamily', attrs: { fontFamily: 'Georgia' } }] })
-        }))
+        content: [{ ...run, type: 'text', text }]
       }))
     };
     const container = document.createElement('div');
